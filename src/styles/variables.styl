@@ -1,18 +1,22 @@
-/* utils */
 white(a)
   rgba(255, 255, 255, a)
 
 black(a)
-  rgba(0, 0, 0, a)
+  rgba(15, 23, 42, a)
 
-rainbow-light = linear-gradient(to right, oklch(0.80 0.10 0), oklch(0.80 0.10 30), oklch(0.80 0.10 60), oklch(0.80 0.10 90), oklch(0.80 0.10 120), oklch(0.80 0.10 150), oklch(0.80 0.10 180), oklch(0.80 0.10 210), oklch(0.80 0.10 240), oklch(0.80 0.10 270), oklch(0.80 0.10 300), oklch(0.80 0.10 330), oklch(0.80 0.10 360))
-rainbow-dark = linear-gradient(to right, oklch(0.70 0.10 0), oklch(0.70 0.10 30), oklch(0.70 0.10 60), oklch(0.70 0.10 90), oklch(0.70 0.10 120), oklch(0.70 0.10 150), oklch(0.70 0.10 180), oklch(0.70 0.10 210), oklch(0.70 0.10 240), oklch(0.70 0.10 270), oklch(0.70 0.10 300), oklch(0.70 0.10 330), oklch(0.70 0.10 360))
+rainbow-light = linear-gradient(90deg, #ffd7eb, #d9ebff, #f8fbff)
+rainbow-dark = linear-gradient(90deg, #5d3750, #37556e, #233140)
 
 :root
-  --radius-large 1rem
-  --content-delay 150ms
+  --radius-large 1.5rem
+  --content-delay 120ms
+  --glass-blur 28px
+  --glass-border 1px solid rgba(255, 255, 255, 0.45)
+  --shadow-lg 0 20px 60px rgba(110, 145, 184, 0.08)
+  --shadow-md 0 8px 32px rgba(110, 145, 184, 0.06)
+  --font-sans "Segoe UI Variable Display", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif
+  --font-body "Segoe UI Variable Text", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif
 
-/* An util to define variables that vary with light and dark mode */
 define(vars)
   :root
     for key, value in vars
@@ -23,57 +27,59 @@ define(vars)
         {key}: value[1]
 
 define({
-  --primary: oklch(0.70 0.14 var(--hue)) oklch(0.75 0.14 var(--hue))
-  --page-bg: oklch(0.95 0.01 var(--hue)) oklch(0.16 0.014 var(--hue))
-  --card-bg: white oklch(0.23 0.015 var(--hue))
+  --primary: #66b6ff #8bc8ff
+  --primary-soft: #ffe3f0 #2d4358
+  --secondary: #ffb9dd #ffbfd7
+  --accent: #e8f4ff #203246
 
-  --btn-content: oklch(0.55 0.12 var(--hue)) oklch(0.75 0.1 var(--hue))
+  --page-bg: #f5f8ff #0e1726
+  --page-gradient-start: #fff7fb #122034
+  --page-gradient-mid: #edf6ff #15273b
+  --page-gradient-end: #f8fbff #0b1422
 
-  --btn-regular-bg: oklch(0.95 0.025 var(--hue)) oklch(0.33 0.035 var(--hue))
-  --btn-regular-bg-hover: oklch(0.9 0.05 var(--hue)) oklch(0.38 0.04 var(--hue))
-  --btn-regular-bg-active: oklch(0.85 0.08 var(--hue)) oklch(0.43 0.045 var(--hue))
+  --card-bg: rgba(255, 255, 255, 0.58) rgba(17, 27, 43, 0.58)
+  --card-bg-strong: rgba(255, 255, 255, 0.74) rgba(17, 27, 43, 0.78)
+  --card-bg-hover: rgba(255, 255, 255, 0.7) rgba(24, 38, 61, 0.72)
+  --float-panel-bg: rgba(255, 255, 255, 0.7) rgba(14, 23, 37, 0.84)
 
-  --btn-plain-bg-hover: oklch(0.95 0.025 var(--hue)) oklch(0.30 0.035 var(--hue))
-  --btn-plain-bg-active: oklch(0.98 0.01 var(--hue)) oklch(0.27 0.025 var(--hue))
+  --btn-content: #2f7cc4 #dcecff
+  --btn-regular-bg: rgba(255, 255, 255, 0.52) rgba(33, 50, 75, 0.68)
+  --btn-regular-bg-hover: rgba(255, 255, 255, 0.72) rgba(38, 58, 87, 0.8)
+  --btn-regular-bg-active: rgba(246, 252, 255, 0.82) rgba(44, 66, 97, 0.9)
 
-  --btn-card-bg-hover: oklch(0.98 0.005 var(--hue)) oklch(0.3 0.03 var(--hue))
-  --btn-card-bg-active: oklch(0.9 0.03 var(--hue)) oklch(0.35 0.035 var(--hue))
+  --btn-plain-bg-hover: rgba(255, 255, 255, 0.5) rgba(30, 46, 68, 0.66)
+  --btn-plain-bg-active: rgba(255, 255, 255, 0.78) rgba(38, 58, 87, 0.82)
+  --btn-card-bg-hover: rgba(255, 255, 255, 0.76) rgba(24, 38, 61, 0.78)
+  --btn-card-bg-active: rgba(255, 255, 255, 0.88) rgba(32, 48, 73, 0.9)
 
-  --enter-btn-bg: var(--btn-regular-bg)
-  --enter-btn-bg-hover: var(--btn-regular-bg-hover)
-  --enter-btn-bg-active: var(--btn-regular-bg-active)
+  --enter-btn-bg: rgba(255, 255, 255, 0.64) rgba(26, 41, 63, 0.82)
+  --enter-btn-bg-hover: rgba(255, 255, 255, 0.82) rgba(34, 53, 79, 0.92)
+  --enter-btn-bg-active: rgba(255, 255, 255, 0.92) rgba(41, 63, 92, 0.98)
 
-  --deep-text: oklch(0.25 0.02 var(--hue))
+  --deep-text: #142033 #edf6ff
+  --title-active: #4ea9f5 #9dd3ff
+  --line-divider: rgba(89, 132, 173, 0.16) rgba(221, 236, 255, 0.12)
+  --line-color: rgba(89, 132, 173, 0.2) rgba(221, 236, 255, 0.16)
+  --meta-divider: rgba(89, 132, 173, 0.34) rgba(221, 236, 255, 0.28)
 
-  --title-active: oklch(0.6 0.1 var(--hue))
+  --inline-code-bg: rgba(244, 249, 255, 0.9) rgba(29, 42, 62, 0.9)
+  --inline-code-color: #2c76c0 #dbefff
+  --selection-bg: rgba(189, 224, 255, 0.72) rgba(61, 101, 145, 0.72)
+  --codeblock-selection: rgba(99, 149, 210, 0.3) rgba(88, 142, 206, 0.32)
+  --codeblock-bg: #182438 #152133
+  --codeblock-topbar-bg: #223049 #111c2d
 
-  --line-divider: black(0.08) white(0.08)
+  --license-block-bg: rgba(255, 255, 255, 0.4) rgba(20, 31, 47, 0.72)
+  --link-underline: rgba(102, 182, 255, 0.44) rgba(139, 200, 255, 0.44)
+  --link-hover: rgba(102, 182, 255, 0.68) rgba(139, 200, 255, 0.7)
+  --link-active: rgba(69, 151, 222, 0.7) rgba(157, 211, 255, 0.72)
 
-  --line-color: black(0.1) white(0.1)
-  --meta-divider: black(0.2) white(0.2)
-
-  --inline-code-bg: var(--btn-regular-bg)
-  --inline-code-color: var(--btn-content)
-  --selection-bg: oklch(0.90 0.05 var(--hue)) oklch(0.40 0.08 var(--hue))
-  --codeblock-selection: oklch(0.40 0.08 var(--hue))
-  --codeblock-bg: oklch(0.17 0.015 var(--hue)) oklch(0.17 0.015 var(--hue))
-  --codeblock-topbar-bg: oklch(0.3 0.02 var(--hue)) oklch(0.12 0.015 var(--hue))
-
-  --license-block-bg: black(0.03) var(--codeblock-bg)
-
-  --link-underline: oklch(0.93 0.04 var(--hue)) oklch(0.40 0.08 var(--hue))
-  --link-hover: oklch(0.95 0.025 var(--hue)) oklch(0.40 0.08 var(--hue))
-  --link-active: oklch(0.90 0.05 var(--hue)) oklch(0.35 0.07 var(--hue))
-
-  --float-panel-bg: white oklch(0.19 0.015 var(--hue))
-
-  --scrollbar-bg-light: black(0.4)
-  --scrollbar-bg-hover-light: black(0.5)
-  --scrollbar-bg-active-light: black(0.6)
-
-  --scrollbar-bg-dark: white(0.4)
-  --scrollbar-bg-hover-dark: white(0.5)
-  --scrollbar-bg-active-dark: white(0.6)
+  --scrollbar-bg-light: rgba(102, 182, 255, 0.35)
+  --scrollbar-bg-hover-light: rgba(102, 182, 255, 0.5)
+  --scrollbar-bg-active-light: rgba(74, 154, 224, 0.65)
+  --scrollbar-bg-dark: rgba(196, 225, 255, 0.32)
+  --scrollbar-bg-hover-dark: rgba(196, 225, 255, 0.48)
+  --scrollbar-bg-active-dark: rgba(196, 225, 255, 0.62)
 
   --scrollbar-bg: var(--scrollbar-bg-light) var(--scrollbar-bg-dark)
   --scrollbar-bg-hover: var(--scrollbar-bg-hover-light) var(--scrollbar-bg-hover-dark)
@@ -84,15 +90,15 @@ define({
   --display-light-icon: 1 0
   --display-dark-icon: 0 1
 
-  --admonitions-color-tip: oklch(0.7 0.14 180) oklch(0.75 0.14 180)
-  --admonitions-color-note: oklch(0.7 0.14 250) oklch(0.75 0.14 250)
-  --admonitions-color-important: oklch(0.7 0.14 310) oklch(0.75 0.14 310)
-  --admonitions-color-warning: oklch(0.7 0.14 60) oklch(0.75 0.14 60)
-  --admonitions-color-caution: oklch(0.6 0.2 25) oklch(0.65 0.2 25)
+  --admonitions-color-tip: #5fb9ff #6bc9ff
+  --admonitions-color-note: #7ea4ff #8fb1ff
+  --admonitions-color-important: #f6a1d0 #f0a9d1
+  --admonitions-color-warning: #f2bf75 #f0c48d
+  --admonitions-color-caution: #e38f8f #f2a3a3
 
-  --toc-badge-bg: oklch(0.89 0.050 var(--hue)) var(--btn-regular-bg)
-  --toc-btn-hover: oklch(0.926 0.015 var(--hue)) oklch(0.22 0.02 var(--hue))
-  --toc-btn-active: oklch(0.90 0.015 var(--hue)) oklch(0.25 0.02 var(--hue))
+  --toc-badge-bg: rgba(255, 255, 255, 0.68) rgba(28, 44, 67, 0.84)
+  --toc-btn-hover: rgba(255, 255, 255, 0.72) rgba(27, 42, 65, 0.84)
+  --toc-btn-active: rgba(255, 255, 255, 0.84) rgba(34, 53, 80, 0.92)
   --toc-width: calc((100vw - var(--page-width)) / 2 - 1rem)
-  --toc-item-active: oklch(0.70 0.13 var(--hue)) oklch(0.35 0.07 var(--hue))
+  --toc-item-active: rgba(102, 182, 255, 0.18) rgba(139, 200, 255, 0.18)
 })

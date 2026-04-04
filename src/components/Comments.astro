@@ -1,0 +1,134 @@
+---
+/**
+ * GitHub Giscus 评论组件
+ * 基于 GitHub Discussions 的评论系统
+ * 
+ * 注意：需要先在 GitHub 仓库安装 Giscus App
+ * 访问: https://github.com/apps/giscus
+ */
+interface Props {
+    class?: string;
+    postSlug?: string;
+}
+
+const { class: className } = Astro.props;
+
+// 从环境变量读取 Giscus 配置，可选启用/禁用
+const GISCUS_ENABLED = import.meta.env.PUBLIC_GISCUS_ENABLED !== 'false';
+const GISCUS_REPO = import.meta.env.PUBLIC_GISCUS_REPO || 'XiaozheQAQ/xiaozhe-blog';
+const GISCUS_REPO_ID = import.meta.env.PUBLIC_GISCUS_REPO_ID;
+const GISCUS_CATEGORY_ID = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
+---
+
+<div class:list={['comments-container', className]}>
+    {GISCUS_ENABLED && GISCUS_REPO_ID && GISCUS_CATEGORY_ID ? (
+        <>
+            <div class="comments-header">
+                <h3>评论</h3>
+                <p>欢迎在这里分享你的想法 💬</p>
+            </div>
+            <script
+                src="https://giscus.app/client.js"
+                data-repo={GISCUS_REPO}
+                data-repo-id={GISCUS_REPO_ID}
+                data-category="Announcements"
+                data-category-id={GISCUS_CATEGORY_ID}
+                data-mapping="pathname"
+                data-strict="0"
+                data-reactions-enabled="1"
+                data-emit-metadata="0"
+                data-theme="preferred_color_scheme"
+                data-lang="zh-CN"
+                data-loading="lazy"
+                crossorigin="anonymous"
+                async
+            >
+            </script>
+        </>
+    ) : (
+        <div class="comments-disabled-notice">
+            <p>⚠️ 评论功能暂未配置。需要在 <a href="https://github.com/apps/giscus" target="_blank">GitHub 安装 Giscus</a> 并配置环境变量。</p>
+        </div>
+    )}
+</div>
+
+<style is:global>
+    .comments-container {
+        --giscus-background-color: var(--card-bg);
+        --giscus-border-color: var(--line-divider);
+        --giscus-text-color: var(--deep-text);
+        --giscus-accent-color: var(--primary);
+    }
+
+    .comments-container {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .comments-header {
+        padding-top: 1rem;
+        border-top: 1px solid var(--line-divider);
+    }
+
+    .comments-header h3 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 0 0 0.5rem 0;
+        color: var(--deep-text);
+    }
+
+    .comments-header p {
+        margin: 0;
+        color: rgba(20, 32, 51, 0.6);
+        font-size: 0.95rem;
+    }
+
+    .dark .comments-header p {
+        color: rgba(237, 246, 255, 0.6);
+    }
+
+    .comments-disabled-notice {
+        padding: 1.5rem;
+        background: var(--card-bg);
+        border: 1px solid var(--line-divider);
+        border-radius: var(--radius-large);
+        text-align: center;
+        color: var(--deep-text);
+        font-size: 0.95rem;
+        margin-top: 1rem;
+    }
+
+    .comments-disabled-notice a {
+        color: var(--primary);
+        text-decoration: underline;
+        transition: opacity 160ms ease;
+    }
+
+    .comments-disabled-notice a:hover {
+        opacity: 0.8;
+    }
+
+    /* Giscus 样式适配 */
+    .giscus {
+        color-scheme: light dark;
+    }
+
+    .giscus-frame {
+        border-radius: calc(var(--radius-large) - 0.2rem);
+        border: none !important;
+        background: transparent !important;
+    }
+    
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+        .comments-header h3 {
+            font-size: 1.25rem;
+        }
+        
+        .comments-disabled-notice {
+            padding: 1rem;
+            font-size: 0.9rem;
+        }
+    }
+</style>

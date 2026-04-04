@@ -2,8 +2,16 @@
 import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
+import "../styles/variables.styl";
+import "../styles/main.css";
+import "../styles/markdown.css";
+import "../styles/transition.css";
+import "../styles/scrollbar.css";
+import "../styles/photoswipe.css";
+import "../styles/expressive-code.css";
 
 import ConfigCarrier from "@components/ConfigCarrier.astro";
+import MagicBackground from "@components/MagicBackground.astro";
 import { profileConfig, siteConfig } from "@/config";
 import {
 	AUTO_MODE,
@@ -148,10 +156,11 @@ const bannerOffset =
 		<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={`${Astro.site}rss.xml`}/>
 
 	</head>
-	<body class=" min-h-screen transition " class:list={[{"lg:is-home": isHomePage, "enable-banner": enableBanner}]}
+	<body class="min-h-screen transition antialiased" class:list={[{"lg:is-home": isHomePage, "enable-banner": enableBanner}]}
 		  data-overlayscrollbars-initialize
 	>
 		<ConfigCarrier></ConfigCarrier>
+		<MagicBackground />
 		<slot />
 
 		<!-- increase the page height during page transition to prevent the scrolling animation from jumping -->
@@ -164,6 +173,24 @@ const bannerOffset =
 	'banner-height-home': `${BANNER_HEIGHT_HOME}vh`,
 	'banner-height': `${BANNER_HEIGHT}vh`,
 }}>
+html {
+	background-color: var(--page-bg);
+	color: var(--deep-text);
+	font-family: var(--font-body);
+}
+body {
+	position: relative;
+	background: transparent;
+	color: var(--deep-text);
+	font-family: var(--font-body);
+	text-rendering: optimizeLegibility;
+}
+h1, h2, h3, h4, h5, h6,
+#navbar,
+.font-bold,
+.font-medium {
+	font-family: var(--font-sans);
+}
 @tailwind components;
 @layer components {
 	.enable-banner.is-home #banner-wrapper {
@@ -261,6 +288,7 @@ const bannerEnabled = !!document.getElementById('banner-wrapper')
 function setClickOutsideToClose(panel: string, ignores: string[]) {
 	document.addEventListener("click", event => {
 		let panelDom = document.getElementById(panel);
+		if (!panelDom) return;
 		let tDom = event.target;
 		if (!(tDom instanceof Node)) return;		// Ensure the event target is an HTML Node
 		for (let ig of ignores) {
@@ -269,7 +297,7 @@ function setClickOutsideToClose(panel: string, ignores: string[]) {
 				return;
 			}
 		}
-		panelDom!.classList.add("float-panel-closed");
+		panelDom.classList.add("float-panel-closed");
 	});
 }
 setClickOutsideToClose("display-setting", ["display-setting", "display-settings-switch"])
@@ -289,6 +317,7 @@ function loadHue() {
 function initCustomScrollbar() {
 	const bodyElement = document.querySelector('body');
 	if (!bodyElement) return;
+	if (bodyElement.dataset.osInitialized === 'true') return;
 	OverlayScrollbars(
 		// docs say that a initialization to the body element would affect native functionality like window.scrollTo
 		// but just leave it here for now
@@ -305,6 +334,7 @@ function initCustomScrollbar() {
 			autoHideSuspend: false,
 		},
 	});
+	bodyElement.dataset.osInitialized = 'true';
 
 	const katexElements = document.querySelectorAll('.katex-display') as NodeListOf<HTMLElement>;
 
@@ -457,6 +487,7 @@ if (window?.swup?.hooks) {
 let backToTopBtn = document.getElementById('back-to-top-btn');
 let toc = document.getElementById('toc-wrapper');
 let navbar = document.getElementById('navbar-wrapper')
+let ticking = false;
 function scrollFunction() {
 	let bannerHeight = window.innerHeight * (BANNER_HEIGHT / 100)
 
@@ -493,14 +524,21 @@ function scrollFunction() {
 		}
 	}
 }
-window.onscroll = scrollFunction
+window.addEventListener('scroll', () => {
+	if (ticking) return;
+	ticking = true;
+	window.requestAnimationFrame(() => {
+		scrollFunction();
+		ticking = false;
+	});
+}, { passive: true })
 
-window.onresize = () => {
+window.addEventListener('resize', () => {
 	// calculate the --banner-height-extend, which needs to be a multiple of 4 to avoid blurry text
 	let offset = Math.floor(window.innerHeight * (BANNER_HEIGHT_EXTEND / 100));
 	offset = offset - offset % 4;
 	document.documentElement.style.setProperty('--banner-height-extend', `${offset}px`);
-}
+}, { passive: true })
 
 </script>
 

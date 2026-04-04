@@ -1,3 +1,42 @@
 ---
 
 ---
+
+<style is:global>
+    :root {
+        /* SVG 光标 - 32x32px，热点在中心 (16, 16) */
+        --cursor-url: url('data:image/svg+xml;utf8,<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="14" fill="rgba(102, 182, 255, 0.15)"/><circle cx="16" cy="16" r="10" fill="rgba(102, 182, 255, 0.25)"/><circle cx="16" cy="16" r="5" fill="rgba(102, 182, 255, 0.8)"/><circle cx="16" cy="16" r="2" fill="%2366b6ff"/></svg>') 16 16;
+    }
+
+    html {
+        /* 使用 SVG 光标 - 精确 32x32px 尺寸 */
+        cursor: var(--cursor-url), auto;
+    }
+
+    /* 对按钮、链接等交互元素使用指针光标 */
+    button,
+    a,
+    [role="button"],
+    label[for],
+    input[type="checkbox"],
+    input[type="radio"],
+    select {
+        cursor: var(--cursor-url), pointer;
+    }
+
+    /* 输入框 */
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="search"],
+    textarea {
+        cursor: text;
+    }
+
+    /* 禁用状态 */
+    button:disabled,
+    input:disabled,
+    select:disabled {
+        cursor: not-allowed;
+    }
+</style>

@@ -17,17 +17,16 @@ const fakeResult: SearchResult[] = [
 	{
 		url: url("/"),
 		meta: {
-			title: "This Is a Fake Search Result",
+			title: "开发环境中的示例搜索结果",
 		},
-		excerpt:
-			"Because the search cannot work in the <mark>dev</mark> environment.",
+		excerpt: "当前处于 <mark>dev</mark> 环境，Pagefind 不会返回真实索引。",
 	},
 	{
 		url: url("/"),
 		meta: {
-			title: "If You Want to Test the Search",
+			title: "如何验证完整搜索",
 		},
-		excerpt: "Try running <mark>npm build && npm preview</mark> instead.",
+		excerpt: "请执行 <mark>npm build && npm preview</mark> 后再测试。",
 	},
 ];
 
@@ -98,6 +97,28 @@ onMount(() => {
 		if (keywordMobile) search(keywordMobile, false);
 	};
 
+	// 快捷键支持：Cmd+K (Mac) 或 Ctrl+K (Windows/Linux)
+	const handleKeyboard = (event: KeyboardEvent) => {
+		if ((event.ctrlKey || event.metaKey) && event.key === "k") {
+			event.preventDefault();
+			const searchInput = document.querySelector("#search-bar input") as HTMLInputElement;
+			if (searchInput) {
+				searchInput.focus();
+			} else {
+				// 移动设备上打开搜索面板
+				const searchSwitch = document.getElementById("search-switch") as HTMLButtonElement;
+				searchSwitch?.click();
+			}
+		}
+		// ESC 关闭搜索
+		if (event.key === "Escape") {
+			const panel = document.getElementById("search-panel");
+			if (panel && !panel.classList.contains("float-panel-closed")) {
+				panel.classList.add("float-panel-closed");
+			}
+		}
+	};
+
 	if (import.meta.env.DEV) {
 		console.log(
 			"Pagefind is not available in development mode. Using mock data.",
@@ -123,6 +144,14 @@ onMount(() => {
 			}
 		}, 2000); // Adjust timeout as needed
 	}
+
+	// 添加快捷键监听
+	document.addEventListener("keydown", handleKeyboard);
+
+	// 清理函数
+	return () => {
+		document.removeEventListener("keydown", handleKeyboard);
+	};
 });
 
 $: if (initialized && keywordDesktop) {
@@ -139,15 +168,18 @@ $: if (initialized && keywordMobile) {
 </script>
 
 <!-- search bar for desktop view -->
-<div id="search-bar" class="hidden lg:flex transition-all items-center h-11 mr-2 rounded-lg
-      bg-black/[0.04] hover:bg-black/[0.06] focus-within:bg-black/[0.06]
-      dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
+<div id="search-bar" class="hidden lg:flex transition-all items-center h-11 mr-2 rounded-2xl border border-white/35
+      bg-white/45 hover:bg-white/60 focus-within:bg-white/70
+      dark:border-white/8 dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
 ">
     <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
     <input placeholder="{i18n(I18nKey.search)}" bind:value={keywordDesktop} on:focus={() => search(keywordDesktop, true)}
-           class="transition-all pl-10 text-sm bg-transparent outline-0
+        class="transition-all pl-10 pr-12 text-sm bg-transparent outline-0
          h-full w-40 active:w-60 focus:w-60 text-black/50 dark:text-white/50"
     >
+    <div class="text-xs text-black/20 dark:text-white/20 pr-2 whitespace-nowrap pointer-events-none">
+        <kbd class="px-1.5 py-0.5 rounded bg-white/30 dark:bg-white/10 border border-white/40 dark:border-white/20">⌘K</kbd>
+    </div>
 </div>
 
 <!-- toggle btn for phone/tablet view -->
@@ -161,9 +193,9 @@ $: if (initialized && keywordMobile) {
 top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
 
     <!-- search bar inside panel for phone/tablet -->
-    <div id="search-bar-inside" class="flex relative lg:hidden transition-all items-center h-11 rounded-xl
-      bg-black/[0.04] hover:bg-black/[0.06] focus-within:bg-black/[0.06]
-      dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
+    <div id="search-bar-inside" class="flex relative lg:hidden transition-all items-center h-11 rounded-xl border border-white/35
+      bg-white/45 hover:bg-white/60 focus-within:bg-white/70
+      dark:border-white/8 dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
   ">
         <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
         <input placeholder="Search" bind:value={keywordMobile}

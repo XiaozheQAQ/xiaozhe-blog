@@ -1,0 +1,210 @@
+<div aria-hidden="true" id="magic-bg" class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+	<div class="magic-orb orb-a"></div>
+	<div class="magic-orb orb-b"></div>
+	<div class="magic-orb orb-c"></div>
+	<div class="magic-grid"></div>
+	<canvas id="magic-particles" class="absolute inset-0 h-full w-full"></canvas>
+</div>
+
+<style is:global>
+    #magic-bg {
+        background:
+            radial-gradient(circle at top left, rgba(255, 218, 236, 0.65), transparent 28%),
+            radial-gradient(circle at top right, rgba(191, 226, 255, 0.62), transparent 24%),
+            radial-gradient(circle at 50% 100%, rgba(255, 255, 255, 0.7), transparent 32%),
+            linear-gradient(180deg, var(--page-gradient-start) 0%, var(--page-gradient-mid) 42%, var(--page-gradient-end) 100%);
+    }
+    .magic-orb {
+        position: absolute;
+        border-radius: 9999px;
+        filter: blur(48px);
+        opacity: 0.75;
+        transform: translateZ(0);
+    }
+    .orb-a {
+        top: 6rem;
+        left: -4rem;
+        width: 18rem;
+        height: 18rem;
+        background: rgba(255, 201, 226, 0.5);
+    }
+    .orb-b {
+        top: 18rem;
+        right: -2rem;
+        width: 22rem;
+        height: 22rem;
+        background: rgba(187, 225, 255, 0.52);
+    }
+    .orb-c {
+        bottom: 8rem;
+        left: 32%;
+        width: 20rem;
+        height: 20rem;
+        background: rgba(255, 255, 255, 0.4);
+    }
+    .magic-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(rgba(255, 255, 255, 0.22) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.22) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.3), transparent 86%);
+        opacity: 0.25;
+    }
+    .dark #magic-bg {
+        background:
+            radial-gradient(circle at top left, rgba(86, 54, 78, 0.45), transparent 28%),
+            radial-gradient(circle at top right, rgba(47, 82, 112, 0.42), transparent 24%),
+            radial-gradient(circle at 50% 100%, rgba(26, 42, 66, 0.45), transparent 32%),
+            linear-gradient(180deg, var(--page-gradient-start) 0%, var(--page-gradient-mid) 42%, var(--page-gradient-end) 100%);
+    }
+    .dark .magic-grid {
+        background-image:
+            linear-gradient(rgba(176, 210, 245, 0.08) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(176, 210, 245, 0.08) 1px, transparent 1px);
+        opacity: 0.2;
+    }
+    @media (max-width: 768px) {
+        .orb-a,
+        .orb-b,
+        .orb-c {
+            filter: blur(56px);
+            opacity: 0.65;
+        }
+        .magic-grid {
+            background-size: 32px 32px;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        #magic-particles {
+            display: none;
+        }
+    }
+</style>
+
+<script>
+const canvas = document.getElementById("magic-particles");
+const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+const hoverCapable = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+if (canvas instanceof HTMLCanvasElement && !media.matches && hoverCapable.matches) {
+	const context = canvas.getContext("2d", { alpha: true });
+	if (context) {
+		const particles = [];
+		const maxParticles = Math.min(40, Math.max(18, Math.floor(window.innerWidth / 42)));
+		let width = 0;
+		let height = 0;
+		let ratio = 1;
+		let pointer = { x: window.innerWidth / 2, y: window.innerHeight / 3, active: false };
+		let rafId = 0;
+		let lastSpawn = 0;
+
+		const resize = () => {
+			ratio = Math.min(window.devicePixelRatio || 1, 2);
+			width = window.innerWidth;
+			height = window.innerHeight;
+			canvas.width = Math.floor(width * ratio);
+			canvas.height = Math.floor(height * ratio);
+			canvas.style.width = `${width}px`;
+			canvas.style.height = `${height}px`;
+			context.setTransform(ratio, 0, 0, ratio, 0, 0);
+		};
+
+		const spawn = (x, y, burst = false) => {
+			if (particles.length >= maxParticles) {
+				particles.shift();
+			}
+			const hueTypes = [
+				{ hue: "102, 182, 255", weight: 0.4 },   // 蓝色
+				{ hue: "255, 185, 221", weight: 0.4 },   // 粉色
+				{ hue: "180, 210, 255", weight: 0.2 }    // 亮蓝色
+			];
+			let selectedHue = "102, 182, 255";
+			const rand = Math.random();
+			let weight = 0;
+			for (const type of hueTypes) {
+				weight += type.weight;
+				if (rand < weight) {
+					selectedHue = type.hue;
+					break;
+				}
+			}
+			particles.push({
+				x,
+				y,
+				vx: (Math.random() - 0.5) * (burst ? 2.2 : 1.1),
+				vy: (Math.random() - 0.5) * (burst ? 2.2 : 1.1) - Math.random() * 0.45,
+				life: 0,
+				maxLife: burst ? 100 + Math.random() * 40 : 70 + Math.random() * 30,
+				size: burst ? 2.0 + Math.random() * 2.8 : 1.4 + Math.random() * 2.0,
+				hue: selectedHue,
+				decay: burst ? 0.0015 : 0.002
+			});
+		};
+
+		const render = () => {
+			context.clearRect(0, 0, width, height);
+			for (let index = particles.length - 1; index >= 0; index -= 1) {
+				const particle = particles[index];
+				particle.life += 1;
+				particle.x += particle.vx;
+				particle.y += particle.vy;
+				particle.vy -= particle.decay;
+				const progress = particle.life / particle.maxLife;
+				const alpha = Math.pow(1 - progress, 1.4);
+
+				if (alpha <= 0.01) {
+					particles.splice(index, 1);
+					continue;
+				}
+
+				context.beginPath();
+				const particleAlpha = alpha * 0.55;
+				context.fillStyle = `rgba(${particle.hue}, ${particleAlpha})`;
+				// 柔化阴影：降低shadowBlur强度，使用更温和的阴影
+				context.shadowColor = `rgba(${particle.hue}, ${Math.max(alpha * 0.25, 0)})`;
+				context.shadowBlur = 12;
+				context.shadowOffsetX = 0;
+				context.shadowOffsetY = 1;
+				const sizeProgression = particle.size * (1 + progress * 0.6);
+				context.arc(particle.x, particle.y, sizeProgression, 0, Math.PI * 2);
+				context.fill();
+			}
+
+			if (pointer.active && performance.now() - lastSpawn > 24) {
+				spawn(pointer.x, pointer.y);
+				lastSpawn = performance.now();
+			}
+
+			rafId = window.requestAnimationFrame(render);
+		};
+
+		const onPointerMove = (event) => {
+			pointer = { x: event.clientX, y: event.clientY, active: true };
+			if (Math.random() > 0.55) {
+				spawn(pointer.x, pointer.y, true);
+			}
+		};
+
+		const onPointerLeave = () => {
+			pointer.active = false;
+		};
+
+		const onVisibility = () => {
+			if (document.hidden) {
+				window.cancelAnimationFrame(rafId);
+			} else {
+				rafId = window.requestAnimationFrame(render);
+			}
+		};
+
+		resize();
+		window.addEventListener("resize", resize, { passive: true });
+		window.addEventListener("pointermove", onPointerMove, { passive: true });
+		window.addEventListener("pointerleave", onPointerLeave, { passive: true });
+		document.addEventListener("visibilitychange", onVisibility);
+		rafId = window.requestAnimationFrame(render);
+	}
+}
+</script>
