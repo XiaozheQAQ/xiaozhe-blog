@@ -2,20 +2,21 @@
 /**
  * GitHub Giscus 评论组件
  * 基于 GitHub Discussions 的评论系统
- * 
+ *
  * 注意：需要先在 GitHub 仓库安装 Giscus App
  * 访问: https://github.com/apps/giscus
  */
 interface Props {
-    class?: string;
-    postSlug?: string;
+	class?: string;
+	postSlug?: string;
 }
 
 const { class: className } = Astro.props;
 
 // 从环境变量读取 Giscus 配置，可选启用/禁用
-const GISCUS_ENABLED = import.meta.env.PUBLIC_GISCUS_ENABLED !== 'false';
-const GISCUS_REPO = import.meta.env.PUBLIC_GISCUS_REPO || 'XiaozheQAQ/xiaozhe-blog';
+const GISCUS_ENABLED = import.meta.env.PUBLIC_GISCUS_ENABLED !== "false";
+const GISCUS_REPO =
+	import.meta.env.PUBLIC_GISCUS_REPO || "XiaozheQAQ/xiaozhe-blog";
 const GISCUS_REPO_ID = import.meta.env.PUBLIC_GISCUS_REPO_ID;
 const GISCUS_CATEGORY_ID = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID;
 ---
